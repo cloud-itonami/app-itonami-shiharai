@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-shiharai
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.shiharaipaymentautomation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-shiharai")
+  (:iri-base "https://itonami.cloud/ns/shiharai-payment-automation#")
+
+  (class :shiharai-payment-automation/ShiharaiRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:shiharai-payment-automation/DomainGovernedArtifact])
+    (:primary-key :shiharai-payment-automation/entityId)
+    (:required [:shiharai-payment-automation/entityId :shiharai-payment-automation/requestCode :shiharai-payment-automation/amountYen :shiharai-payment-automation/currencyCode :shiharai-payment-automation/requesterName :shiharai-payment-automation/submittedAt :shiharai-payment-automation/isActive])
+    (:invariant "A ShiharaiRequest must transition through submitted → assigned → processing → settled states in strict order; no backward transitions are pe")
+    (:meaning "Governs the state transitions of a payment request from submission through actor assignment to settlement completion."))
+
+  (class :shiharai-payment-automation/AutomationActor
+    (:extends [:kotoba/Resource])
+    (:implements [:shiharai-payment-automation/DomainGovernedArtifact])
+    (:primary-key :shiharai-payment-automation/entityId)
+    (:required [:shiharai-payment-automation/entityId :shiharai-payment-automation/actorName :shiharai-payment-automation/wasmModule :shiharai-payment-automation/actorStatus :shiharai-payment-automation/lastHeartbeat :shiharai-payment-automation/isOnline])
+    (:invariant "An AutomationActor is considered offline if no heartbeat is received within 3 consecutive heartbeat intervals; offline actors must not recei")
+    (:meaning "Ensures continuous health monitoring of automation actors via periodic heartbeat signals."))
+
+  (class :shiharai-payment-automation/PaymentRecipe
+    (:extends [:kotoba/Resource])
+    (:implements [:shiharai-payment-automation/DomainGovernedArtifact])
+    (:primary-key :shiharai-payment-automation/entityId)
+    (:required [:shiharai-payment-automation/entityId :shiharai-payment-automation/recipeName :shiharai-payment-automation/recipeCategory :shiharai-payment-automation/stepCount :shiharai-payment-automation/estimatedDurationMs :shiharai-payment-automation/isRecurring])
+    (:invariant "Every PaymentRecipe must have exactly one start event and one end event, with all intermediate steps reachable via directed edges; orphaned")
+    (:meaning "Validates BPMN recipe step connectivity and ensures all referenced actor bindings resolve correctly."))
+
+  (class :shiharai-payment-automation/SettlementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:shiharai-payment-automation/DomainGovernedArtifact])
+    (:primary-key :shiharai-payment-automation/entityId)
+    (:required [:shiharai-payment-automation/entityId :shiharai-payment-automation/settlementCode :shiharai-payment-automation/settledAmountYen :shiharai-payment-automation/reconciliationStatus :shiharai-payment-automation/settledAt :shiharai-payment-automation/isVerified])
+    (:invariant "A SettlementRecord's settledAmountYen must equal the originating ShiharaiRequest's amountYen; any discrepancy requires manual review before")
+    (:meaning "Enforces financial integrity by verifying that settled amounts match the original request amounts within tolerance."))
+
+  (class :shiharai-payment-automation/ActorStateSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:shiharai-payment-automation/DomainGovernedArtifact])
+    (:primary-key :shiharai-payment-automation/entityId)
+    (:required [:shiharai-payment-automation/entityId :shiharai-payment-automation/snapshotVersion :shiharai-payment-automation/statePayload :shiharai-payment-automation/capturedAt :shiharai-payment-automation/isRestorable])
+    (:invariant "Once an ActorStateSnapshot is captured, its statePayload and capturedAt fields are immutable; only the isRestorable flag may be modified by")
+    (:meaning "Guarantees that captured actor state snapshots are immutable and versioned for audit compliance."))
+
+  (class :shiharai-payment-automation/KotobaRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:shiharai-payment-automation/DomainGovernedArtifact])
+    (:primary-key :shiharai-payment-automation/entityId)
+    (:required [:shiharai-payment-automation/entityId :shiharai-payment-automation/registryKey :shiharai-payment-automation/modulePath :shiharai-payment-automation/bindingCount :shiharai-payment-automation/registeredAt :shiharai-payment-automation/isEnabled])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A registry entry mapping kotoba S-form definitions to their runtime bindings."))
+
+  (relation :shiharai-payment-automation/requestAssignedToActor
+    (:from :shiharai-payment-automation/ShiharaiRequest)
+    (:to :shiharai-payment-automation/AutomationActor)
+    (:foreign-key :shiharai-payment-automation/entityId))
+
+  (relation :shiharai-payment-automation/actorExecutesRecipe
+    (:from :shiharai-payment-automation/AutomationActor)
+    (:to :shiharai-payment-automation/PaymentRecipe)
+    (:foreign-key :shiharai-payment-automation/entityId))
+
+  (relation :shiharai-payment-automation/recipeProducesSettlement
+    (:from :shiharai-payment-automation/PaymentRecipe)
+    (:to :shiharai-payment-automation/SettlementRecord)
+    (:foreign-key :shiharai-payment-automation/entityId))
+
+  (relation :shiharai-payment-automation/actorHasStateSnapshot
+    (:from :shiharai-payment-automation/AutomationActor)
+    (:to :shiharai-payment-automation/ActorStateSnapshot)
+    (:foreign-key :shiharai-payment-automation/entityId))
+
+  (relation :shiharai-payment-automation/registryEntryBindsActor
+    (:from :shiharai-payment-automation/KotobaRegistryEntry)
+    (:to :shiharai-payment-automation/AutomationActor)
+    (:foreign-key :shiharai-payment-automation/entityId))
+
+  (action :shiharai-payment-automation/submit-payment-request
+    (:target :shiharai-payment-automation/ShiharaiRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new payment request record and assigns it to an available automation actor for processing."))
+
+  (action :shiharai-payment-automation/activate-automation-actor
+    (:target :shiharai-payment-automation/AutomationActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Brings an automation actor online by initializing its WASM module and establishing heartbeat connectivity."))
+
+  (action :shiharai-payment-automation/deploy-payment-recipe
+    (:target :shiharai-payment-automation/PaymentRecipe)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys a BPMN recipe definition to the actor runtime and validates step connectivity."))
+
+  (action :shiharai-payment-automation/reconcile-settlement
+    (:target :shiharai-payment-automation/SettlementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Performs reconciliation of a settlement record against the originating payment request and marks verification status."))
+
+  (action :shiharai-payment-automation/capture-actor-state
+    (:target :shiharai-payment-automation/ActorStateSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Captures a point-in-time snapshot of the automation actor's kotoba state for audit trail and recovery purposes."))
+
+  (action :shiharai-payment-automation/register-kotoba-binding
+    (:target :shiharai-payment-automation/KotobaRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new kotoba S-form module binding in the registry for runtime resolution by automation actors."))
+
+)
