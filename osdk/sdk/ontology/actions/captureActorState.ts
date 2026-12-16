@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureActorState {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     capturedAt: {
       displayName: 'CapturedAt';
       multiplicity: false;
@@ -47,23 +53,35 @@ export namespace captureActorState {
       nullable: false;
       type: 'string';
     };
-    isRestorable: {
-      displayName: 'IsRestorable';
+    isRollbackEligible: {
+      displayName: 'IsRollbackEligible';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    snapshotVersion: {
-      displayName: 'SnapshotVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    statePayload: {
-      displayName: 'StatePayload';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotDigest: {
+      displayName: 'SnapshotDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    stateSizeBytes: {
+      displayName: 'StateSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +98,11 @@ export namespace captureActorState {
   };
 
   /**
-   * Captures a point-in-time snapshot of the automation actor's kotoba state for audit trail and recovery purposes.
+   * Captures an immutable point-in-time snapshot of an automation actor's internal state for audit and rollback purposes.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -95,11 +115,15 @@ export namespace captureActorState {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRestorable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRollbackEligible?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly snapshotVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly statePayload: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly stateSizeBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace captureActorState {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Captures a point-in-time snapshot of the automation actor's kotoba state for audit trail and recovery purposes.
+     * Captures an immutable point-in-time snapshot of an automation actor's internal state for audit and rollback purposes.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureActorState.Params,
@@ -124,28 +148,31 @@ export namespace captureActorState {
 }
 
 /**
- * Captures a point-in-time snapshot of the automation actor's kotoba state for audit trail and recovery purposes.
+ * Captures an immutable point-in-time snapshot of an automation actor's internal state for audit and rollback purposes.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRestorable]
- * @param {ActionParam.PrimitiveType<"integer">} snapshotVersion
- * @param {ActionParam.PrimitiveType<"string">} statePayload
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRollbackEligible]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} snapshotDigest
+ * @param {ActionParam.PrimitiveType<"integer">} stateSizeBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureActorState extends ActionDefinition<captureActorState.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureActorState';
-    description: "Captures a point-in-time snapshot of the automation actor's kotoba state for audit trail and recovery purposes.";
+    description: "Captures an immutable point-in-time snapshot of an automation actor's internal state for audit and rollback purposes.";
     displayName: 'Capture Actor State';
     modifiedEntities: {
       ActorStateSnapshot: {

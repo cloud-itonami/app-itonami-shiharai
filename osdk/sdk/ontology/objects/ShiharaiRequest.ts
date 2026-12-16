@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AutomationActor } from './AutomationActor.js';
+import type { PaymentRecipe } from './PaymentRecipe.js';
+import type { SettlementRecord } from './SettlementRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +21,26 @@ import type {
 export namespace ShiharaiRequest {
   export type PropertyKeys =
     | 'amountYen'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'requestCode'
-    | 'requesterName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requesterId'
+    | 'status'
     | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedActors: AutomationActor.ObjectSet;
+    readonly assignedRequests: PaymentRecipe.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly settlementRecords: SettlementRecord.ObjectSet;
   }
 
   export interface Props {
@@ -41,7 +49,13 @@ export namespace ShiharaiRequest {
      *
      *   display name: 'AmountYen'
      */
-    readonly amountYen: $PropType['integer'] | undefined;
+    readonly amountYen: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,21 +95,27 @@ export namespace ShiharaiRequest {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requestCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequesterName'
+     *   display name: 'RequesterId'
      */
-    readonly requesterName: $PropType['string'] | undefined;
+    readonly requesterId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +164,7 @@ export interface ShiharaiRequest extends $ObjectTypeDefinition {
     strictProps: ShiharaiRequest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ShiharaiRequest';
-    description: 'A payment request record submitted to the shiharai automation pipeline for processing.';
+    description: 'An inbound payment request submitted by an upstream system or operator for processing through the shiharai automation pipeline.';
     displayName: 'Payment Request';
     icon: {
       type: 'blueprint';
@@ -153,13 +173,16 @@ export interface ShiharaiRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedActors: $ObjectMetadata.Link<AutomationActor, true>;
+      assignedRequests: $ObjectMetadata.Link<PaymentRecipe, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      settlementRecords: $ObjectMetadata.Link<SettlementRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,7 +193,13 @@ export interface ShiharaiRequest extends $ObjectTypeDefinition {
        *
        *   display name: 'AmountYen'
        */
-      amountYen: $PropertyDef<'integer', 'nullable', 'single'>;
+      amountYen: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,21 +239,27 @@ export interface ShiharaiRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      requestCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequesterName'
+       *   display name: 'RequesterId'
        */
-      requesterName: $PropertyDef<'string', 'nullable', 'single'>;
+      requesterId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

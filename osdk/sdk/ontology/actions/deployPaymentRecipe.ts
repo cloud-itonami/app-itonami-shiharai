@@ -11,10 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployPaymentRecipe {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    bpmnSource: {
+      displayName: 'BpmnSource';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    deployedAt: {
+      displayName: 'DeployedAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -29,12 +47,6 @@ export namespace deployPaymentRecipe {
       nullable: false;
       type: 'string';
     };
-    estimatedDurationMs: {
-      displayName: 'EstimatedDurationMs';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,16 +59,16 @@ export namespace deployPaymentRecipe {
       nullable: false;
       type: 'string';
     };
-    isRecurring: {
-      displayName: 'IsRecurring';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    recipeCategory: {
-      displayName: 'RecipeCategory';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     recipeName: {
@@ -65,11 +77,11 @@ export namespace deployPaymentRecipe {
       nullable: false;
       type: 'string';
     };
-    stepCount: {
-      displayName: 'StepCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,41 +95,53 @@ export namespace deployPaymentRecipe {
       nullable: false;
       type: 'string';
     };
+    version: {
+      displayName: 'Version';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Deploys a BPMN recipe definition to the actor runtime and validates step connectivity.
+   * Deploys a BPMN recipe definition, validates its digest, and marks it as active for execution.
    */
   export interface Params {
+    readonly bpmnSource: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly estimatedDurationMs?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRecurring?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly recipeCategory: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly recipeName: ActionParam.PrimitiveType<'string'>;
 
-    readonly stepCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly version: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploys a BPMN recipe definition to the actor runtime and validates step connectivity.
+     * Deploys a BPMN recipe definition, validates its digest, and marks it as active for execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployPaymentRecipe.Params,
@@ -132,29 +156,32 @@ export namespace deployPaymentRecipe {
 }
 
 /**
- * Deploys a BPMN recipe definition to the actor runtime and validates step connectivity.
+ * Deploys a BPMN recipe definition, validates its digest, and marks it as active for execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} bpmnSource
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"integer">} [estimatedDurationMs]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRecurring]
- * @param {ActionParam.PrimitiveType<"string">} recipeCategory
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} recipeName
- * @param {ActionParam.PrimitiveType<"integer">} stepCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} version
  */
 export interface deployPaymentRecipe extends ActionDefinition<deployPaymentRecipe.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployPaymentRecipe';
-    description: 'Deploys a BPMN recipe definition to the actor runtime and validates step connectivity.';
+    description: 'Deploys a BPMN recipe definition, validates its digest, and marks it as active for execution.';
     displayName: 'Deploy Payment Recipe';
     modifiedEntities: {
       PaymentRecipe: {

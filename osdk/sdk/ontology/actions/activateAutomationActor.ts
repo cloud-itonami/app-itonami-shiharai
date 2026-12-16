@@ -17,10 +17,16 @@ export namespace activateAutomationActor {
       nullable: false;
       type: 'string';
     };
-    actorStatus: {
-      displayName: 'ActorStatus';
+    actorType: {
+      displayName: 'ActorType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,17 +59,35 @@ export namespace activateAutomationActor {
       nullable: false;
       type: 'string';
     };
-    isOnline: {
-      displayName: 'IsOnline';
+    isActivated: {
+      displayName: 'IsActivated';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastHeartbeat: {
-      displayName: 'LastHeartbeat';
+    kotobaBindingCount: {
+      displayName: 'KotobaBindingCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    lastStateCaptureAt: {
+      displayName: 'LastStateCaptureAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,21 +101,17 @@ export namespace activateAutomationActor {
       nullable: false;
       type: 'string';
     };
-    wasmModule: {
-      displayName: 'WasmModule';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Brings an automation actor online by initializing its WASM module and establishing heartbeat connectivity.
+   * Activates an automation actor, enabling it to accept recipe assignments and begin processing payment workflows.
    */
   export interface Params {
     readonly actorName: ActionParam.PrimitiveType<'string'>;
 
-    readonly actorStatus: ActionParam.PrimitiveType<'string'>;
+    readonly actorType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +123,25 @@ export namespace activateAutomationActor {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOnline?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActivated: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly kotobaBindingCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly lastStateCaptureAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wasmModule: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Brings an automation actor online by initializing its WASM module and establishing heartbeat connectivity.
+     * Activates an automation actor, enabling it to accept recipe assignments and begin processing payment workflows.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateAutomationActor.Params,
@@ -132,29 +156,32 @@ export namespace activateAutomationActor {
 }
 
 /**
- * Brings an automation actor online by initializing its WASM module and establishing heartbeat connectivity.
+ * Activates an automation actor, enabling it to accept recipe assignments and begin processing payment workflows.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} actorName
- * @param {ActionParam.PrimitiveType<"string">} actorStatus
+ * @param {ActionParam.PrimitiveType<"string">} actorType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOnline]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
+ * @param {ActionParam.PrimitiveType<"boolean">} isActivated
+ * @param {ActionParam.PrimitiveType<"integer">} [kotobaBindingCount]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastStateCaptureAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wasmModule
  */
 export interface activateAutomationActor extends ActionDefinition<activateAutomationActor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateAutomationActor';
-    description: 'Brings an automation actor online by initializing its WASM module and establishing heartbeat connectivity.';
+    description: 'Activates an automation actor, enabling it to accept recipe assignments and begin processing payment workflows.';
     displayName: 'Activate Automation Actor';
     modifiedEntities: {
       AutomationActor: {

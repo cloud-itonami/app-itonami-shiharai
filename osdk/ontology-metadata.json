@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-automation-actor": {
       "apiName": "activate-automation-actor",
-      "description": "Brings an automation actor online by initializing its WASM module and establishing heartbeat connectivity.",
+      "description": "Activates an automation actor, enabling it to accept recipe assignments and begin processing payment workflows.",
       "displayName": "Activate Automation Actor",
       "operations": [
         {
@@ -20,13 +20,22 @@
           "required": true,
           "typeClasses": []
         },
-        "actorStatus": {
+        "actorType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorStatus",
+          "displayName": "ActorType",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,21 +127,48 @@
             }
           }
         },
-        "isOnline": {
+        "isActivated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsOnline",
+          "displayName": "IsActivated",
+          "required": true,
+          "typeClasses": []
+        },
+        "kotobaBindingCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "KotobaBindingCount",
           "required": false,
           "typeClasses": []
         },
-        "lastHeartbeat": {
+        "lastStateCaptureAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastHeartbeat",
+          "displayName": "LastStateCaptureAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -153,15 +189,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "wasmModule": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WasmModule",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.activate-automation-actor",
@@ -169,7 +196,7 @@
     },
     "capture-actor-state": {
       "apiName": "capture-actor-state",
-      "description": "Captures a point-in-time snapshot of the automation actor's kotoba state for audit trail and recovery purposes.",
+      "description": "Captures an immutable point-in-time snapshot of an automation actor's internal state for audit and rollback purposes.",
       "displayName": "Capture Actor State",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "capturedAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,30 +312,48 @@
             }
           }
         },
-        "isRestorable": {
+        "isRollbackEligible": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsRestorable",
+          "displayName": "IsRollbackEligible",
           "required": false,
           "typeClasses": []
         },
-        "snapshotVersion": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "SnapshotVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "statePayload": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StatePayload",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "snapshotDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SnapshotDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "stateSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StateSizeBytes",
           "required": true,
           "typeClasses": []
         },
@@ -327,7 +381,7 @@
     },
     "deploy-payment-recipe": {
       "apiName": "deploy-payment-recipe",
-      "description": "Deploys a BPMN recipe definition to the actor runtime and validates step connectivity.",
+      "description": "Deploys a BPMN recipe definition, validates its digest, and marks it as active for execution.",
       "displayName": "Deploy Payment Recipe",
       "operations": [
         {
@@ -336,6 +390,24 @@
         }
       ],
       "parameters": {
+        "bpmnSource": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BpmnSource",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -343,6 +415,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deployedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeployedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -361,15 +442,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "estimatedDurationMs": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EstimatedDurationMs",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -434,22 +506,22 @@
             }
           }
         },
-        "isRecurring": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsRecurring",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "recipeCategory": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecipeCategory",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "recipeName": {
@@ -461,13 +533,13 @@
           "required": true,
           "typeClasses": []
         },
-        "stepCount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "StepCount",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -487,6 +559,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "version": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Version",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-payment-recipe",
@@ -494,7 +575,7 @@
     },
     "reconcile-settlement": {
       "apiName": "reconcile-settlement",
-      "description": "Performs reconciliation of a settlement record against the originating payment request and marks verification status.",
+      "description": "Compares the settled amount against the original request and marks the record as reconciled or flags discrepancies.",
       "displayName": "Reconcile Settlement",
       "operations": [
         {
@@ -503,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -510,6 +600,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "discrepancyAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DiscrepancyAmount",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -592,48 +691,57 @@
             }
           }
         },
-        "isVerified": {
+        "isReconciled": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "IsReconciled",
           "required": false,
           "typeClasses": []
         },
-        "reconciliationStatus": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReconciliationStatus",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reconciledAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ReconciledAt",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "settledAmountYen": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "SettledAmountYen",
           "required": true,
           "typeClasses": []
         },
-        "settledAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SettledAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "settlementCode": {
+        "settlementChannel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SettlementCode",
+          "displayName": "SettlementChannel",
           "required": true,
           "typeClasses": []
         },
@@ -661,7 +769,7 @@
     },
     "register-kotoba-binding": {
       "apiName": "register-kotoba-binding",
-      "description": "Registers a new kotoba S-form module binding in the registry for runtime resolution by automation actors.",
+      "description": "Registers a Kotoba S-form class binding to an automation actor, linking state-machine or UI behavior to the governed ontology.",
       "displayName": "Register Kotoba Binding",
       "operations": [
         {
@@ -670,13 +778,22 @@
         }
       ],
       "parameters": {
-        "bindingCount": {
+        "bindingRole": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BindingCount",
+          "displayName": "BindingRole",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -768,22 +885,31 @@
             }
           }
         },
-        "isEnabled": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsEnabled",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "modulePath": {
+        "kotobaClassName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ModulePath",
+          "displayName": "KotobaClassName",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "registeredAt": {
@@ -792,16 +918,16 @@
           },
           "description": "",
           "displayName": "RegisteredAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "registryKey": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RegistryKey",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -828,7 +954,7 @@
     },
     "submit-payment-request": {
       "apiName": "submit-payment-request",
-      "description": "Creates a new payment request record and assigns it to an available automation actor for processing.",
+      "description": "Creates a new payment request and transitions it to PENDING status for downstream recipe assignment.",
       "displayName": "Submit Payment Request",
       "operations": [
         {
@@ -839,11 +965,20 @@
       "parameters": {
         "amountYen": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "AmountYen",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -944,30 +1079,39 @@
             }
           }
         },
-        "isActive": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "requestCode": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestCode",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requesterId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequesterId",
           "required": true,
           "typeClasses": []
         },
-        "requesterName": {
+        "status": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequesterName",
+          "displayName": "Status",
           "required": false,
           "typeClasses": []
         },
@@ -1005,117 +1149,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-shiharai under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ActorStateSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,9 +1260,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "snapshotOwner",
+          "apiName": "actor",
           "cardinality": "ONE",
-          "displayName": "snapshotOwner",
+          "displayName": "actor",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.AutomationActor.actor-has-state-snapshot.ActorStateSnapshot",
           "objectTypeApiName": "AutomationActor",
@@ -1137,7 +1273,7 @@
         "aliases": [],
         "apiName": "ActorStateSnapshot",
         "datasources": [],
-        "description": "A point-in-time snapshot of an automation actor's internal state for audit and recovery.",
+        "description": "An immutable point-in-time capture of an automation actor's internal state, used for audit, rollback, and state-machine transitions.",
         "displayName": "Actor State Snapshot",
         "icon": {
           "color": "#2D72D2",
@@ -1147,6 +1283,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorStateSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "capturedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1219,36 +1367,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRestorable": {
+          "isRollbackEligible": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsRestorable",
-            "rid": "ri.ActorStateSnapshot.isRestorable",
+            "displayName": "IsRollbackEligible",
+            "rid": "ri.ActorStateSnapshot.isRollbackEligible",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotVersion": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "SnapshotVersion",
-            "rid": "ri.ActorStateSnapshot.snapshotVersion",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "statePayload": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StatePayload",
-            "rid": "ri.ActorStateSnapshot.statePayload",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorStateSnapshot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorStateSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SnapshotDigest",
+            "rid": "ri.ActorStateSnapshot.snapshotDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stateSizeBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StateSizeBytes",
+            "rid": "ri.ActorStateSnapshot.stateSizeBytes",
             "status": {
               "type": "active"
             },
@@ -1289,7 +1461,7 @@
     "AutomationActor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1298,19 +1470,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "requests",
+          "apiName": "recipe",
           "cardinality": "ONE",
-          "displayName": "requests",
+          "displayName": "recipe",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ShiharaiRequest.request-assigned-to-actor.AutomationActor",
-          "objectTypeApiName": "ShiharaiRequest",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "executedRecipes",
-          "cardinality": "MANY",
-          "displayName": "executedRecipes",
-          "linkTypeRid": "ri.AutomationActor.actor-executes-recipe.PaymentRecipe",
+          "linkTypeRid": "ri.PaymentRecipe.recipe-executed-by-actor.AutomationActor",
           "objectTypeApiName": "PaymentRecipe",
           "status": "ACTIVE"
         },
@@ -1323,11 +1487,10 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "registryEntries",
-          "cardinality": "ONE",
-          "displayName": "registryEntries",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaRegistryEntry.registry-entry-binds-actor.AutomationActor",
+          "apiName": "kotobaBindings",
+          "cardinality": "MANY",
+          "displayName": "kotobaBindings",
+          "linkTypeRid": "ri.AutomationActor.actor-has-kotoba-binding.KotobaRegistryEntry",
           "objectTypeApiName": "KotobaRegistryEntry",
           "status": "ACTIVE"
         }
@@ -1336,7 +1499,7 @@
         "aliases": [],
         "apiName": "AutomationActor",
         "datasources": [],
-        "description": "A web automation actor responsible for executing payment workflows via appview UI.",
+        "description": "An autonomous actor responsible for executing payment workflows, managing actor state, and coordinating with the Kotoba registry.",
         "displayName": "Automation Actor",
         "icon": {
           "color": "#2D72D2",
@@ -1358,12 +1521,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "actorStatus": {
+          "actorType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorStatus",
-            "rid": "ri.AutomationActor.actorStatus",
+            "displayName": "ActorType",
+            "rid": "ri.AutomationActor.actorType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AutomationActor.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1430,24 +1605,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOnline": {
+          "isActivated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOnline",
-            "rid": "ri.AutomationActor.isOnline",
+            "displayName": "IsActivated",
+            "rid": "ri.AutomationActor.isActivated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHeartbeat": {
+          "kotobaBindingCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "KotobaBindingCount",
+            "rid": "ri.AutomationActor.kotobaBindingCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastStateCaptureAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastHeartbeat",
-            "rid": "ri.AutomationActor.lastHeartbeat",
+            "displayName": "LastStateCaptureAt",
+            "rid": "ri.AutomationActor.lastStateCaptureAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AutomationActor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AutomationActor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1477,18 +1688,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "wasmModule": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WasmModule",
-            "rid": "ri.AutomationActor.wasmModule",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AutomationActor",
@@ -1500,7 +1699,7 @@
     "KotobaRegistryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1509,10 +1708,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "boundActors",
-          "cardinality": "MANY",
-          "displayName": "boundActors",
-          "linkTypeRid": "ri.KotobaRegistryEntry.registry-entry-binds-actor.AutomationActor",
+          "apiName": "actor",
+          "cardinality": "ONE",
+          "displayName": "actor",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AutomationActor.actor-has-kotoba-binding.KotobaRegistryEntry",
           "objectTypeApiName": "AutomationActor",
           "status": "ACTIVE"
         }
@@ -1521,7 +1721,7 @@
         "aliases": [],
         "apiName": "KotobaRegistryEntry",
         "datasources": [],
-        "description": "A registry entry mapping kotoba S-form definitions to their runtime bindings.",
+        "description": "A registry entry binding a Kotoba S-form concept to an automation actor, enabling governed state and UI behavior.",
         "displayName": "Kotoba Registry Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1531,12 +1731,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bindingCount": {
+          "bindingRole": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BindingCount",
-            "rid": "ri.KotobaRegistryEntry.bindingCount",
+            "displayName": "BindingRole",
+            "rid": "ri.KotobaRegistryEntry.bindingRole",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaRegistryEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1603,24 +1815,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnabled": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsEnabled",
-            "rid": "ri.KotobaRegistryEntry.isEnabled",
+            "displayName": "IsActive",
+            "rid": "ri.KotobaRegistryEntry.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modulePath": {
+          "kotobaClassName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ModulePath",
-            "rid": "ri.KotobaRegistryEntry.modulePath",
+            "displayName": "KotobaClassName",
+            "rid": "ri.KotobaRegistryEntry.kotobaClassName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaRegistryEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1639,12 +1863,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registryKey": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RegistryKey",
-            "rid": "ri.KotobaRegistryEntry.registryKey",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaRegistryEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1685,7 +1909,7 @@
     "PaymentRecipe": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1694,20 +1918,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "executingActors",
+          "apiName": "recipe",
           "cardinality": "ONE",
-          "displayName": "executingActors",
+          "displayName": "recipe",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AutomationActor.actor-executes-recipe.PaymentRecipe",
-          "objectTypeApiName": "AutomationActor",
+          "linkTypeRid": "ri.ShiharaiRequest.request-assigned-to-recipe.PaymentRecipe",
+          "objectTypeApiName": "ShiharaiRequest",
           "status": "ACTIVE"
         },
         {
-          "apiName": "producedSettlements",
+          "apiName": "executingActors",
           "cardinality": "MANY",
-          "displayName": "producedSettlements",
-          "linkTypeRid": "ri.PaymentRecipe.recipe-produces-settlement.SettlementRecord",
-          "objectTypeApiName": "SettlementRecord",
+          "displayName": "executingActors",
+          "linkTypeRid": "ri.PaymentRecipe.recipe-executed-by-actor.AutomationActor",
+          "objectTypeApiName": "AutomationActor",
           "status": "ACTIVE"
         }
       ],
@@ -1715,7 +1939,7 @@
         "aliases": [],
         "apiName": "PaymentRecipe",
         "datasources": [],
-        "description": "A BPMN recipe definition orchestrating a specific payment automation workflow.",
+        "description": "A BPMN-based automation recipe defining the sequence of steps for executing a specific payment workflow (e.g. flyio, paidy, suidocard-recurring).",
         "displayName": "Payment Recipe",
         "icon": {
           "color": "#2D72D2",
@@ -1725,12 +1949,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "bpmnSource": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BpmnSource",
+            "rid": "ri.PaymentRecipe.bpmnSource",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentRecipe.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.PaymentRecipe.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeployedAt",
+            "rid": "ri.PaymentRecipe.deployedAt",
             "status": {
               "type": "active"
             },
@@ -1761,18 +2021,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "estimatedDurationMs": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EstimatedDurationMs",
-            "rid": "ri.PaymentRecipe.estimatedDurationMs",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1797,24 +2045,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRecurring": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsRecurring",
-            "rid": "ri.PaymentRecipe.isRecurring",
+            "displayName": "IsActive",
+            "rid": "ri.PaymentRecipe.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recipeCategory": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RecipeCategory",
-            "rid": "ri.PaymentRecipe.recipeCategory",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentRecipe.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1833,12 +2081,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stepCount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "StepCount",
-            "rid": "ri.PaymentRecipe.stepCount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentRecipe.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1868,6 +2116,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "version": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Version",
+            "rid": "ri.PaymentRecipe.version",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.PaymentRecipe",
@@ -1879,7 +2139,7 @@
     "SettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1888,12 +2148,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "producingRecipe",
+          "apiName": "request",
           "cardinality": "ONE",
-          "displayName": "producingRecipe",
+          "displayName": "request",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PaymentRecipe.recipe-produces-settlement.SettlementRecord",
-          "objectTypeApiName": "PaymentRecipe",
+          "linkTypeRid": "ri.ShiharaiRequest.request-settled-by-record.SettlementRecord",
+          "objectTypeApiName": "ShiharaiRequest",
           "status": "ACTIVE"
         }
       ],
@@ -1901,7 +2161,7 @@
         "aliases": [],
         "apiName": "SettlementRecord",
         "datasources": [],
-        "description": "A record of a completed payment settlement including reconciliation details.",
+        "description": "A record of a completed payment settlement, capturing the financial outcome and reconciliation state.",
         "displayName": "Settlement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1911,12 +2171,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SettlementRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.SettlementRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "discrepancyAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DiscrepancyAmount",
+            "rid": "ri.SettlementRecord.discrepancyAmount",
             "status": {
               "type": "active"
             },
@@ -1971,24 +2255,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isReconciled": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.SettlementRecord.isVerified",
+            "displayName": "IsReconciled",
+            "rid": "ri.SettlementRecord.isReconciled",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reconciliationStatus": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReconciliationStatus",
-            "rid": "ri.SettlementRecord.reconciliationStatus",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SettlementRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reconciledAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ReconciledAt",
+            "rid": "ri.SettlementRecord.reconciledAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SettlementRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1997,7 +2305,7 @@
           },
           "settledAmountYen": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "SettledAmountYen",
             "rid": "ri.SettlementRecord.settledAmountYen",
@@ -2007,24 +2315,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settledAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SettledAt",
-            "rid": "ri.SettlementRecord.settledAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "settlementCode": {
+          "settlementChannel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SettlementCode",
-            "rid": "ri.SettlementRecord.settlementCode",
+            "displayName": "SettlementChannel",
+            "rid": "ri.SettlementRecord.settlementChannel",
             "status": {
               "type": "active"
             },
@@ -2065,7 +2361,7 @@
     "ShiharaiRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2074,11 +2370,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "assignedActors",
+          "apiName": "assignedRequests",
           "cardinality": "MANY",
-          "displayName": "assignedActors",
-          "linkTypeRid": "ri.ShiharaiRequest.request-assigned-to-actor.AutomationActor",
-          "objectTypeApiName": "AutomationActor",
+          "displayName": "assignedRequests",
+          "linkTypeRid": "ri.ShiharaiRequest.request-assigned-to-recipe.PaymentRecipe",
+          "objectTypeApiName": "PaymentRecipe",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "settlementRecords",
+          "cardinality": "MANY",
+          "displayName": "settlementRecords",
+          "linkTypeRid": "ri.ShiharaiRequest.request-settled-by-record.SettlementRecord",
+          "objectTypeApiName": "SettlementRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shiharai-payment-automation-to-repository-anchor.ShiharaiRequest",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shiharai-payment-automation-to-canonical-parent.ShiharaiRequest",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -2086,7 +2408,7 @@
         "aliases": [],
         "apiName": "ShiharaiRequest",
         "datasources": [],
-        "description": "A payment request record submitted to the shiharai automation pipeline for processing.",
+        "description": "An inbound payment request submitted by an upstream system or operator for processing through the shiharai automation pipeline.",
         "displayName": "Payment Request",
         "icon": {
           "color": "#2D72D2",
@@ -2098,10 +2420,22 @@
         "properties": {
           "amountYen": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "AmountYen",
             "rid": "ri.ShiharaiRequest.amountYen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ShiharaiRequest.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2180,36 +2514,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.ShiharaiRequest.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ShiharaiRequest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestCode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequestCode",
-            "rid": "ri.ShiharaiRequest.requestCode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ShiharaiRequest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requesterName": {
+          "requesterId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequesterName",
-            "rid": "ri.ShiharaiRequest.requesterName",
+            "displayName": "RequesterId",
+            "rid": "ri.ShiharaiRequest.requesterId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.ShiharaiRequest.status",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2604,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shiharaiPaymentAutomationGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "shiharaiPaymentAutomationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shiharai-payment-automation-to-repository-anchor.ShiharaiRequest",
+          "objectTypeApiName": "ShiharaiRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shiharaiPaymentAutomationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "shiharaiPaymentAutomationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shiharai-payment-automation-to-canonical-parent.ShiharaiRequest",
+          "objectTypeApiName": "ShiharaiRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiShiharai",
-    "description": "Domain ontology for payment web automation actors, covering payment requests, actor workflows, recipe orchestration, and settlement records within the cloud-itonami shiharai system.",
+    "description": "Governed ontology for automated payment request processing, recipe deployment, settlement reconciliation, and Kotoba S-form binding across the cloud-itonami shiharai platform.",
     "displayName": "Shiharai Payment Automation Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-shiharai-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

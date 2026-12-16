@@ -17,23 +17,32 @@ import type {
 
 export namespace ActorStateSnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capturedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRestorable'
-    | 'snapshotVersion'
-    | 'statePayload'
+    | 'isRollbackEligible'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotDigest'
+    | 'stateSizeBytes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly snapshotOwner: $SingleLinkAccessor<AutomationActor>;
+    readonly actor: $SingleLinkAccessor<AutomationActor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +82,33 @@ export namespace ActorStateSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'IsRestorable'
+     *   display name: 'IsRollbackEligible'
      */
-    readonly isRestorable: $PropType['boolean'] | undefined;
+    readonly isRollbackEligible: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly snapshotVersion: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatePayload'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly statePayload: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotDigest'
+     */
+    readonly snapshotDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StateSizeBytes'
+     */
+    readonly stateSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface ActorStateSnapshot extends $ObjectTypeDefinition {
     strictProps: ActorStateSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorStateSnapshot';
-    description: "A point-in-time snapshot of an automation actor's internal state for audit and recovery.";
+    description: "An immutable point-in-time capture of an automation actor's internal state, used for audit, rollback, and state-machine transitions.";
     displayName: 'Actor State Snapshot';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface ActorStateSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      snapshotOwner: $ObjectMetadata.Link<AutomationActor, false>;
+      actor: $ObjectMetadata.Link<AutomationActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +217,33 @@ export interface ActorStateSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRestorable'
+       *   display name: 'IsRollbackEligible'
        */
-      isRestorable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRollbackEligible: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      snapshotVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatePayload'
+       *   display name: 'RepositoryAnchorId'
        */
-      statePayload: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotDigest'
+       */
+      snapshotDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StateSizeBytes'
+       */
+      stateSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

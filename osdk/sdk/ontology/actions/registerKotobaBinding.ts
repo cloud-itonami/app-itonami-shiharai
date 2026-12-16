@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerKotobaBinding {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bindingCount: {
-      displayName: 'BindingCount';
+    bindingRole: {
+      displayName: 'BindingRole';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,28 +53,34 @@ export namespace registerKotobaBinding {
       nullable: false;
       type: 'string';
     };
-    isEnabled: {
-      displayName: 'IsEnabled';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    modulePath: {
-      displayName: 'ModulePath';
+    kotobaClassName: {
+      displayName: 'KotobaClassName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     registeredAt: {
       displayName: 'RegisteredAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    registryKey: {
-      displayName: 'RegistryKey';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +98,12 @@ export namespace registerKotobaBinding {
   };
 
   /**
-   * Registers a new kotoba S-form module binding in the registry for runtime resolution by automation actors.
+   * Registers a Kotoba S-form class binding to an automation actor, linking state-machine or UI behavior to the governed ontology.
    */
   export interface Params {
-    readonly bindingCount: ActionParam.PrimitiveType<'integer'>;
+    readonly bindingRole: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +115,15 @@ export namespace registerKotobaBinding {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly modulePath: ActionParam.PrimitiveType<'string'>;
+    readonly kotobaClassName: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registryKey: ActionParam.PrimitiveType<'string'>;
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerKotobaBinding {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new kotoba S-form module binding in the registry for runtime resolution by automation actors.
+     * Registers a Kotoba S-form class binding to an automation actor, linking state-machine or UI behavior to the governed ontology.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerKotobaBinding.Params,
@@ -132,29 +148,31 @@ export namespace registerKotobaBinding {
 }
 
 /**
- * Registers a new kotoba S-form module binding in the registry for runtime resolution by automation actors.
+ * Registers a Kotoba S-form class binding to an automation actor, linking state-machine or UI behavior to the governed ontology.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} bindingCount
+ * @param {ActionParam.PrimitiveType<"string">} bindingRole
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
- * @param {ActionParam.PrimitiveType<"string">} modulePath
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
- * @param {ActionParam.PrimitiveType<"string">} registryKey
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} kotobaClassName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerKotobaBinding extends ActionDefinition<registerKotobaBinding.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerKotobaBinding';
-    description: 'Registers a new kotoba S-form module binding in the registry for runtime resolution by automation actors.';
+    description: 'Registers a Kotoba S-form class binding to an automation actor, linking state-machine or UI behavior to the governed ontology.';
     displayName: 'Register Kotoba Binding';
     modifiedEntities: {
       KotobaRegistryEntry: {

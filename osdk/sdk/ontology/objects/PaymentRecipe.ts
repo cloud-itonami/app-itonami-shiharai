@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ShiharaiRequest } from './ShiharaiRequest.js';
 import type { AutomationActor } from './AutomationActor.js';
-import type { SettlementRecord } from './SettlementRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,52 @@ import type {
 
 export namespace PaymentRecipe {
   export type PropertyKeys =
+    | 'bpmnSource'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'estimatedDurationMs'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRecurring'
-    | 'recipeCategory'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'recipeName'
-    | 'stepCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'version';
 
   export interface Links {
-    readonly executingActors: $SingleLinkAccessor<AutomationActor>;
-    readonly producedSettlements: SettlementRecord.ObjectSet;
+    readonly executingActors: AutomationActor.ObjectSet;
+    readonly recipe: $SingleLinkAccessor<ShiharaiRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'BpmnSource'
+     */
+    readonly bpmnSource: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +79,6 @@ export namespace PaymentRecipe {
     /**
      *   property status: active
      *
-     *   display name: 'EstimatedDurationMs'
-     */
-    readonly estimatedDurationMs: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,15 +91,15 @@ export namespace PaymentRecipe {
     /**
      *   property status: active
      *
-     *   display name: 'IsRecurring'
+     *   display name: 'IsActive'
      */
-    readonly isRecurring: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecipeCategory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recipeCategory: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +109,9 @@ export namespace PaymentRecipe {
     /**
      *   property status: active
      *
-     *   display name: 'StepCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly stepCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +124,12 @@ export namespace PaymentRecipe {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Version'
+     */
+    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +160,7 @@ export interface PaymentRecipe extends $ObjectTypeDefinition {
     strictProps: PaymentRecipe.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PaymentRecipe';
-    description: 'A BPMN recipe definition orchestrating a specific payment automation workflow.';
+    description: 'A BPMN-based automation recipe defining the sequence of steps for executing a specific payment workflow (e.g. flyio, paidy, suidocard-recurring).';
     displayName: 'Payment Recipe';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface PaymentRecipe extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executingActors: $ObjectMetadata.Link<AutomationActor, false>;
-      producedSettlements: $ObjectMetadata.Link<SettlementRecord, true>;
+      executingActors: $ObjectMetadata.Link<AutomationActor, true>;
+      recipe: $ObjectMetadata.Link<ShiharaiRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,27 @@ export interface PaymentRecipe extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BpmnSource'
+       */
+      bpmnSource: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +221,6 @@ export interface PaymentRecipe extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstimatedDurationMs'
-       */
-      estimatedDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,15 +233,15 @@ export interface PaymentRecipe extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRecurring'
+       *   display name: 'IsActive'
        */
-      isRecurring: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecipeCategory'
+       *   display name: 'OntologyVerificationState'
        */
-      recipeCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +251,9 @@ export interface PaymentRecipe extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StepCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      stepCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +266,12 @@ export interface PaymentRecipe extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Version'
+       */
+      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.PaymentRecipe';
     status: 'ACTIVE';
