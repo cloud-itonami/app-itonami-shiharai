@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace reconcileSettlement {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    discrepancyAmount: {
+      displayName: 'DiscrepancyAmount';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,32 +53,38 @@ export namespace reconcileSettlement {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isReconciled: {
+      displayName: 'IsReconciled';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    reconciliationStatus: {
-      displayName: 'ReconciliationStatus';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reconciledAt: {
+      displayName: 'ReconciledAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     settledAmountYen: {
       displayName: 'SettledAmountYen';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
-    settledAt: {
-      displayName: 'SettledAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    settlementCode: {
-      displayName: 'SettlementCode';
+    settlementChannel: {
+      displayName: 'SettlementChannel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,14 @@ export namespace reconcileSettlement {
   };
 
   /**
-   * Performs reconciliation of a settlement record against the originating payment request and marks verification status.
+   * Compares the settled amount against the original request and marks the record as reconciled or flags discrepancies.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly discrepancyAmount?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +121,17 @@ export namespace reconcileSettlement {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isReconciled?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly reconciliationStatus: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly settledAmountYen: ActionParam.PrimitiveType<'integer'>;
+    readonly reconciledAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly settledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly settlementCode: ActionParam.PrimitiveType<'string'>;
+    readonly settledAmountYen: ActionParam.PrimitiveType<'double'>;
+
+    readonly settlementChannel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace reconcileSettlement {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Performs reconciliation of a settlement record against the originating payment request and marks verification status.
+     * Compares the settled amount against the original request and marks the record as reconciled or flags discrepancies.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reconcileSettlement.Params,
@@ -132,29 +156,32 @@ export namespace reconcileSettlement {
 }
 
 /**
- * Performs reconciliation of a settlement record against the originating payment request and marks verification status.
+ * Compares the settled amount against the original request and marks the record as reconciled or flags discrepancies.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} [discrepancyAmount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} reconciliationStatus
- * @param {ActionParam.PrimitiveType<"integer">} settledAmountYen
- * @param {ActionParam.PrimitiveType<"timestamp">} [settledAt]
- * @param {ActionParam.PrimitiveType<"string">} settlementCode
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReconciled]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} reconciledAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} settledAmountYen
+ * @param {ActionParam.PrimitiveType<"string">} settlementChannel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface reconcileSettlement extends ActionDefinition<reconcileSettlement.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reconcileSettlement';
-    description: 'Performs reconciliation of a settlement record against the originating payment request and marks verification status.';
+    description: 'Compares the settled amount against the original request and marks the record as reconciled or flags discrepancies.';
     displayName: 'Reconcile Settlement';
     modifiedEntities: {
       SettlementRecord: {

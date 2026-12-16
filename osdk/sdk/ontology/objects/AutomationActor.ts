@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ShiharaiRequest } from './ShiharaiRequest.js';
 import type { PaymentRecipe } from './PaymentRecipe.js';
 import type { ActorStateSnapshot } from './ActorStateSnapshot.js';
 import type { KotobaRegistryEntry } from './KotobaRegistryEntry.js';
@@ -21,22 +20,24 @@ import type {
 export namespace AutomationActor {
   export type PropertyKeys =
     | 'actorName'
-    | 'actorStatus'
+    | 'actorType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOnline'
-    | 'lastHeartbeat'
+    | 'isActivated'
+    | 'kotobaBindingCount'
+    | 'lastStateCaptureAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasmModule';
+    | 'validationDigest';
 
   export interface Links {
-    readonly executedRecipes: PaymentRecipe.ObjectSet;
-    readonly registryEntries: $SingleLinkAccessor<KotobaRegistryEntry>;
-    readonly requests: $SingleLinkAccessor<ShiharaiRequest>;
+    readonly kotobaBindings: KotobaRegistryEntry.ObjectSet;
+    readonly recipe: $SingleLinkAccessor<PaymentRecipe>;
     readonly stateSnapshots: ActorStateSnapshot.ObjectSet;
   }
 
@@ -50,9 +51,15 @@ export namespace AutomationActor {
     /**
      *   property status: active
      *
-     *   display name: 'ActorStatus'
+     *   display name: 'ActorType'
      */
-    readonly actorStatus: $PropType['string'] | undefined;
+    readonly actorType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +93,33 @@ export namespace AutomationActor {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
+     *   display name: 'IsActivated'
      */
-    readonly isOnline: $PropType['boolean'] | undefined;
+    readonly isActivated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeat'
+     *   display name: 'KotobaBindingCount'
      */
-    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    readonly kotobaBindingCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastStateCaptureAt'
+     */
+    readonly lastStateCaptureAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,12 +132,6 @@ export namespace AutomationActor {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasmModule'
-     */
-    readonly wasmModule: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -143,7 +162,7 @@ export interface AutomationActor extends $ObjectTypeDefinition {
     strictProps: AutomationActor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AutomationActor';
-    description: 'A web automation actor responsible for executing payment workflows via appview UI.';
+    description: 'An autonomous actor responsible for executing payment workflows, managing actor state, and coordinating with the Kotoba registry.';
     displayName: 'Automation Actor';
     icon: {
       type: 'blueprint';
@@ -152,15 +171,14 @@ export interface AutomationActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executedRecipes: $ObjectMetadata.Link<PaymentRecipe, true>;
-      registryEntries: $ObjectMetadata.Link<KotobaRegistryEntry, false>;
-      requests: $ObjectMetadata.Link<ShiharaiRequest, false>;
+      kotobaBindings: $ObjectMetadata.Link<KotobaRegistryEntry, true>;
+      recipe: $ObjectMetadata.Link<PaymentRecipe, false>;
       stateSnapshots: $ObjectMetadata.Link<ActorStateSnapshot, true>;
     };
     pluralDisplayName: '';
@@ -176,9 +194,15 @@ export interface AutomationActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorStatus'
+       *   display name: 'ActorType'
        */
-      actorStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      actorType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +236,33 @@ export interface AutomationActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
+       *   display name: 'IsActivated'
        */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActivated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeat'
+       *   display name: 'KotobaBindingCount'
        */
-      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      kotobaBindingCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastStateCaptureAt'
+       */
+      lastStateCaptureAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,12 +275,6 @@ export interface AutomationActor extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasmModule'
-       */
-      wasmModule: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AutomationActor';
     status: 'ACTIVE';

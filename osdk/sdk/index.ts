@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ActorStateSnapshot,
   AutomationActor,
+  RepositoryAnchor,
   KotobaRegistryEntry,
+  SekaiShushuDomain,
   PaymentRecipe,
   SettlementRecord,
   ShiharaiRequest,

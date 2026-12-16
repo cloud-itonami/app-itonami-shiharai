@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-shiharai under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,46 +128,24 @@ export const objShiharaiRequest = defineObject({
   apiName: "ShiharaiRequest",
   displayName: "Payment Request",
   pluralDisplayName: "Payment Requests",
-  description: "A payment request record submitted to the shiharai automation pipeline for processing.",
+  description: "An inbound payment request submitted by an upstream system or operator for processing through the shiharai automation pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    requestCode: str(),
-    amountYen: int(),
+    requesterId: str(),
+    amountYen: dbl(),
     currencyCode: str(),
-    requesterName: str(),
+    status: str(),
     submittedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAutomationActor = defineObject({
-  apiName: "AutomationActor",
-  displayName: "Automation Actor",
-  pluralDisplayName: "Automation Actors",
-  description: "A web automation actor responsible for executing payment workflows via appview UI.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    actorName: str(),
-    wasmModule: str(),
-    actorStatus: str(),
-    lastHeartbeat: ts(),
-    isOnline: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,21 +155,24 @@ export const objPaymentRecipe = defineObject({
   apiName: "PaymentRecipe",
   displayName: "Payment Recipe",
   pluralDisplayName: "Payment Recipes",
-  description: "A BPMN recipe definition orchestrating a specific payment automation workflow.",
+  description: "A BPMN-based automation recipe defining the sequence of steps for executing a specific payment workflow (e.g. flyio, paidy, suidocard-recurring).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     recipeName: str(),
-    recipeCategory: str(),
-    stepCount: int(),
-    estimatedDurationMs: int(),
-    isRecurring: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bpmnSource: str(),
+    version: str(),
+    deployedAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,44 +182,51 @@ export const objSettlementRecord = defineObject({
   apiName: "SettlementRecord",
   displayName: "Settlement Record",
   pluralDisplayName: "Settlement Records",
-  description: "A record of a completed payment settlement including reconciliation details.",
+  description: "A record of a completed payment settlement, capturing the financial outcome and reconciliation state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    settlementCode: str(),
-    settledAmountYen: int(),
-    reconciliationStatus: str(),
-    settledAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    settledAmountYen: dbl(),
+    settlementChannel: str(),
+    reconciledAt: ts(),
+    isReconciled: bool(),
+    discrepancyAmount: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objActorStateSnapshot = defineObject({
-  apiName: "ActorStateSnapshot",
-  displayName: "Actor State Snapshot",
-  pluralDisplayName: "Actor State Snapshots",
-  description: "A point-in-time snapshot of an automation actor's internal state for audit and recovery.",
+export const objAutomationActor = defineObject({
+  apiName: "AutomationActor",
+  displayName: "Automation Actor",
+  pluralDisplayName: "Automation Actors",
+  description: "An autonomous actor responsible for executing payment workflows, managing actor state, and coordinating with the Kotoba registry.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    snapshotVersion: int(),
-    statePayload: str(),
-    capturedAt: ts(),
-    isRestorable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    actorName: str(),
+    actorType: str(),
+    isActivated: bool(),
+    lastStateCaptureAt: ts(),
+    kotobaBindingCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,61 +236,103 @@ export const objKotobaRegistryEntry = defineObject({
   apiName: "KotobaRegistryEntry",
   displayName: "Kotoba Registry Entry",
   pluralDisplayName: "Kotoba Registry Entrys",
-  description: "A registry entry mapping kotoba S-form definitions to their runtime bindings.",
+  description: "A registry entry binding a Kotoba S-form concept to an automation actor, enabling governed state and UI behavior.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    registryKey: str(),
-    modulePath: str(),
-    bindingCount: int(),
+    kotobaClassName: str(),
+    bindingRole: str(),
     registeredAt: ts(),
-    isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRequestAssignedToActor = defineLink({
-  apiName: "requestAssignedToActor",
+export const objActorStateSnapshot = defineObject({
+  apiName: "ActorStateSnapshot",
+  displayName: "Actor State Snapshot",
+  pluralDisplayName: "Actor State Snapshots",
+  description: "An immutable point-in-time capture of an automation actor's internal state, used for audit, rollback, and state-machine transitions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    snapshotDigest: str(),
+    capturedAt: ts(),
+    stateSizeBytes: int(),
+    isRollbackEligible: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkRequestAssignedToRecipe = defineLink({
+  apiName: "requestAssignedToRecipe",
   one: {
     object: objShiharaiRequest,
     metadata: {
-      apiName: "assignedActors",
-      displayName: "assignedActors",
-      pluralDisplayName: "assignedActors",
+      apiName: "assignedRequests",
+      displayName: "assignedRequests",
+      pluralDisplayName: "assignedRequests",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAutomationActor,
+    object: objPaymentRecipe,
     metadata: {
-      apiName: "requests",
-      displayName: "requests",
-      pluralDisplayName: "requests",
+      apiName: "recipe",
+      displayName: "recipe",
+      pluralDisplayName: "recipe",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorExecutesRecipe = defineLink({
-  apiName: "actorExecutesRecipe",
+export const linkRequestSettledByRecord = defineLink({
+  apiName: "requestSettledByRecord",
   one: {
-    object: objAutomationActor,
+    object: objShiharaiRequest,
     metadata: {
-      apiName: "executedRecipes",
-      displayName: "executedRecipes",
-      pluralDisplayName: "executedRecipes",
+      apiName: "settlementRecords",
+      displayName: "settlementRecords",
+      pluralDisplayName: "settlementRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
+    object: objSettlementRecord,
+    metadata: {
+      apiName: "request",
+      displayName: "request",
+      pluralDisplayName: "request",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRecipeExecutedByActor = defineLink({
+  apiName: "recipeExecutedByActor",
+  one: {
     object: objPaymentRecipe,
     metadata: {
       apiName: "executingActors",
@@ -267,26 +341,12 @@ export const linkActorExecutesRecipe = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRecipeProducesSettlement = defineLink({
-  apiName: "recipeProducesSettlement",
-  one: {
-    object: objPaymentRecipe,
-    metadata: {
-      apiName: "producedSettlements",
-      displayName: "producedSettlements",
-      pluralDisplayName: "producedSettlements",
-      visibility: "NORMAL",
-    },
-  },
   toMany: {
-    object: objSettlementRecord,
+    object: objAutomationActor,
     metadata: {
-      apiName: "producingRecipe",
-      displayName: "producingRecipe",
-      pluralDisplayName: "producingRecipe",
+      apiName: "recipe",
+      displayName: "recipe",
+      pluralDisplayName: "recipe",
       visibility: "NORMAL",
     },
   },
@@ -307,68 +367,95 @@ export const linkActorHasStateSnapshot = defineLink({
   toMany: {
     object: objActorStateSnapshot,
     metadata: {
-      apiName: "snapshotOwner",
-      displayName: "snapshotOwner",
-      pluralDisplayName: "snapshotOwner",
+      apiName: "actor",
+      displayName: "actor",
+      pluralDisplayName: "actor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRegistryEntryBindsActor = defineLink({
-  apiName: "registryEntryBindsActor",
+export const linkActorHasKotobaBinding = defineLink({
+  apiName: "actorHasKotobaBinding",
   one: {
-    object: objKotobaRegistryEntry,
+    object: objAutomationActor,
     metadata: {
-      apiName: "boundActors",
-      displayName: "boundActors",
-      pluralDisplayName: "boundActors",
+      apiName: "kotobaBindings",
+      displayName: "kotobaBindings",
+      pluralDisplayName: "kotobaBindings",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAutomationActor,
+    object: objKotobaRegistryEntry,
     metadata: {
-      apiName: "registryEntries",
-      displayName: "registryEntries",
-      pluralDisplayName: "registryEntries",
+      apiName: "actor",
+      displayName: "actor",
+      pluralDisplayName: "actor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "shiharaiPaymentAutomationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "shiharaiPaymentAutomationGovernedRecords",
+      displayName: "shiharaiPaymentAutomationGovernedRecords",
+      pluralDisplayName: "shiharaiPaymentAutomationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShiharaiRequest,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "shiharaiPaymentAutomationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "shiharaiPaymentAutomationDomainItems",
+      displayName: "shiharaiPaymentAutomationDomainItems",
+      pluralDisplayName: "shiharaiPaymentAutomationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShiharaiRequest,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSubmitPaymentRequest = defineCreateObjectAction({
   objectType: objShiharaiRequest,
   apiName: "submit-payment-request",
   displayName: "Submit Payment Request",
-  description: "Creates a new payment request record and assigns it to an available automation actor for processing.",
+  description: "Creates a new payment request and transitions it to PENDING status for downstream recipe assignment.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    requestCode: reqStr(),
-    amountYen: reqInt(),
+    requesterId: reqStr(),
+    amountYen: reqDbl(),
     currencyCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateAutomationActor = defineCreateObjectAction({
-  objectType: objAutomationActor,
-  apiName: "activate-automation-actor",
-  displayName: "Activate Automation Actor",
-  description: "Brings an automation actor online by initializing its WASM module and establishing heartbeat connectivity.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    actorName: reqStr(),
-    wasmModule: reqStr(),
-    actorStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +468,13 @@ export const actionDeployPaymentRecipe = defineCreateObjectAction({
   objectType: objPaymentRecipe,
   apiName: "deploy-payment-recipe",
   displayName: "Deploy Payment Recipe",
-  description: "Deploys a BPMN recipe definition to the actor runtime and validates step connectivity.",
+  description: "Deploys a BPMN recipe definition, validates its digest, and marks it as active for execution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     recipeName: reqStr(),
-    recipeCategory: reqStr(),
-    stepCount: reqInt(),
+    bpmnSource: reqStr(),
+    version: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +487,13 @@ export const actionReconcileSettlement = defineCreateObjectAction({
   objectType: objSettlementRecord,
   apiName: "reconcile-settlement",
   displayName: "Reconcile Settlement",
-  description: "Performs reconciliation of a settlement record against the originating payment request and marks verification status.",
+  description: "Compares the settled amount against the original request and marks the record as reconciled or flags discrepancies.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    settlementCode: reqStr(),
-    settledAmountYen: reqInt(),
-    reconciliationStatus: reqStr(),
+    settledAmountYen: reqDbl(),
+    settlementChannel: reqStr(),
+    reconciledAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,17 +502,17 @@ export const actionReconcileSettlement = defineCreateObjectAction({
   },
 });
 
-export const actionCaptureActorState = defineCreateObjectAction({
-  objectType: objActorStateSnapshot,
-  apiName: "capture-actor-state",
-  displayName: "Capture Actor State",
-  description: "Captures a point-in-time snapshot of the automation actor's kotoba state for audit trail and recovery purposes.",
+export const actionActivateAutomationActor = defineCreateObjectAction({
+  objectType: objAutomationActor,
+  apiName: "activate-automation-actor",
+  displayName: "Activate Automation Actor",
+  description: "Activates an automation actor, enabling it to accept recipe assignments and begin processing payment workflows.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    snapshotVersion: reqInt(),
-    statePayload: reqStr(),
-    capturedAt: reqTs(),
+    actorName: reqStr(),
+    actorType: reqStr(),
+    isActivated: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +525,32 @@ export const actionRegisterKotobaBinding = defineCreateObjectAction({
   objectType: objKotobaRegistryEntry,
   apiName: "register-kotoba-binding",
   displayName: "Register Kotoba Binding",
-  description: "Registers a new kotoba S-form module binding in the registry for runtime resolution by automation actors.",
+  description: "Registers a Kotoba S-form class binding to an automation actor, linking state-machine or UI behavior to the governed ontology.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    registryKey: reqStr(),
-    modulePath: reqStr(),
-    bindingCount: reqInt(),
+    kotobaClassName: reqStr(),
+    bindingRole: reqStr(),
+    registeredAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCaptureActorState = defineCreateObjectAction({
+  objectType: objActorStateSnapshot,
+  apiName: "capture-actor-state",
+  displayName: "Capture Actor State",
+  description: "Captures an immutable point-in-time snapshot of an automation actor's internal state for audit and rollback purposes.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    snapshotDigest: reqStr(),
+    capturedAt: reqTs(),
+    stateSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

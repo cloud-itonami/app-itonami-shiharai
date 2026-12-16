@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PaymentRecipe } from './PaymentRecipe.js';
+import type { ShiharaiRequest } from './ShiharaiRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,45 @@ import type {
 
 export namespace SettlementRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'discrepancyAmount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'reconciliationStatus'
+    | 'isReconciled'
+    | 'ontologyVerificationState'
+    | 'reconciledAt'
+    | 'repositoryAnchorId'
     | 'settledAmountYen'
-    | 'settledAt'
-    | 'settlementCode'
+    | 'settlementChannel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingRecipe: $SingleLinkAccessor<PaymentRecipe>;
+    readonly request: $SingleLinkAccessor<ShiharaiRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DiscrepancyAmount'
+     */
+    readonly discrepancyAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +83,39 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsReconciled'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isReconciled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReconciliationStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reconciliationStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReconciledAt'
+     */
+    readonly reconciledAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SettledAmountYen'
      */
-    readonly settledAmountYen: $PropType['integer'] | undefined;
+    readonly settledAmountYen: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettledAt'
+     *   display name: 'SettlementChannel'
      */
-    readonly settledAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SettlementCode'
-     */
-    readonly settlementCode: $PropType['string'] | undefined;
+    readonly settlementChannel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     strictProps: SettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SettlementRecord';
-    description: 'A record of a completed payment settlement including reconciliation details.';
+    description: 'A record of a completed payment settlement, capturing the financial outcome and reconciliation state.';
     displayName: 'Settlement Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingRecipe: $ObjectMetadata.Link<PaymentRecipe, false>;
+      request: $ObjectMetadata.Link<ShiharaiRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DiscrepancyAmount'
+       */
+      discrepancyAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +224,39 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsReconciled'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReconciled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReconciliationStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      reconciliationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReconciledAt'
+       */
+      reconciledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SettledAmountYen'
        */
-      settledAmountYen: $PropertyDef<'integer', 'nullable', 'single'>;
+      settledAmountYen: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettledAt'
+       *   display name: 'SettlementChannel'
        */
-      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SettlementCode'
-       */
-      settlementCode: $PropertyDef<'string', 'nullable', 'single'>;
+      settlementChannel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

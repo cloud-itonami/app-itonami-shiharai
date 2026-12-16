@@ -17,30 +17,38 @@ import type {
 
 export namespace KotobaRegistryEntry {
   export type PropertyKeys =
-    | 'bindingCount'
+    | 'bindingRole'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnabled'
-    | 'modulePath'
+    | 'isActive'
+    | 'kotobaClassName'
+    | 'ontologyVerificationState'
     | 'registeredAt'
-    | 'registryKey'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly boundActors: AutomationActor.ObjectSet;
+    readonly actor: $SingleLinkAccessor<AutomationActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BindingCount'
+     *   display name: 'BindingRole'
      */
-    readonly bindingCount: $PropType['integer'] | undefined;
+    readonly bindingRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +82,21 @@ export namespace KotobaRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'IsActive'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModulePath'
+     *   display name: 'KotobaClassName'
      */
-    readonly modulePath: $PropType['string'] | undefined;
+    readonly kotobaClassName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +106,9 @@ export namespace KotobaRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'RegistryKey'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registryKey: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
     strictProps: KotobaRegistryEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaRegistryEntry';
-    description: 'A registry entry mapping kotoba S-form definitions to their runtime bindings.';
+    description: 'A registry entry binding a Kotoba S-form concept to an automation actor, enabling governed state and UI behavior.';
     displayName: 'Kotoba Registry Entry';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      boundActors: $ObjectMetadata.Link<AutomationActor, true>;
+      actor: $ObjectMetadata.Link<AutomationActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,15 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BindingCount'
+       *   display name: 'BindingRole'
        */
-      bindingCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      bindingRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +217,21 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'IsActive'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModulePath'
+       *   display name: 'KotobaClassName'
        */
-      modulePath: $PropertyDef<'string', 'nullable', 'single'>;
+      kotobaClassName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +241,9 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegistryKey'
+       *   display name: 'RepositoryAnchorId'
        */
-      registryKey: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
